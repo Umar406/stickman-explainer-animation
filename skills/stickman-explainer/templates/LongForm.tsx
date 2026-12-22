@@ -17,7 +17,9 @@ import cues from "./cues.json";
 
 export const FPS = 30;
 type Chapter = { id: string; start: number; end: number; title?: string; sponsor?: [number, number] };
-const CH = chapters as Chapter[];
+// narrate.py leaves a short silence between chapters. Each chapter holds its last picture until the next one
+// starts, so the joined chapter renders stay exactly as long as the narration.
+const CH = (chapters as Chapter[]).map((c, i, all) => ({ ...c, end: all[i + 1]?.start ?? c.end }));
 const W = words as { w: string; s: number; e: number }[];
 
 /** Local time (s) of the nth `word` spoken at/after global time `after`, relative to the chapter start. */

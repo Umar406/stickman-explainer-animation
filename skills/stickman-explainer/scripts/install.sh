@@ -143,6 +143,7 @@ for f in StickKit.tsx StickDemo.tsx RootStick.tsx; do
 done
 cp "$SKILL/templates/demo-assets/sample_report.boxes.json" src/stick/demo-assets/
 cp "$SKILL/templates/demo-assets/sample_report.png" public/stick/
+for f in "$SKILL"/templates/sfx/*.wav; do [ -f "public/stick/$(basename "$f")" ] || cp "$f" public/stick/; done
 if [ $NEW = 0 ] && [ ! -f src/indexStick.ts ]; then
   printf 'import { registerRoot } from "remotion";\nimport { RootStick } from "./stick/RootStick";\nregisterRoot(RootStick);\n' > src/indexStick.ts
   echo "added src/indexStick.ts (your own src/index.ts is untouched)"

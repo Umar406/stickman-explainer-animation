@@ -106,9 +106,17 @@ every 3-4 document beats. Show the beat sheet for chapter 1 before building ever
 
 ## Step 5: Build
 
-Copy into `src/<project>/`: `templates/StickKit.tsx` (always), `templates/LongForm.tsx` (≥ 3 min) with
-one `ChNN.tsx` per chapter, `chapters.json`, `words.json`, `cues.json` (`[]` if no SFX). Short pieces:
-model on `templates/StickDemo.tsx` + `RootStick.tsx`. Put assets in `public/stick/`.
+For anything with a narration, wire the project up with:
+```
+bash scripts/sync_video.sh <remotion_dir> <project_dir> <name>
+```
+It makes `src/<name>/` (kit, `LongForm.tsx`, chapter and word times, cues) and the entry file `src/index_<name>.ts`.
+Run it again after every re-narration or change to `<project>/cues.json`; it never touches your scene code.
+Write one `ChNN.tsx` per chapter and register it in `SCENES` in `LongForm.tsx`. Short silent pieces: model on
+`templates/StickDemo.tsx` + `RootStick.tsx`. Put assets in `public/stick/`.
+
+Sound effects (in `public/stick/`, made for this kit, free to use): `pop`, `whoosh`, `click`, `thud`. List them in
+`<project>/cues.json` as `{"at": 12.3, "src": "pop", "vol": 0.25}` (seconds in the full narration).
 
 A chapter is just `<Beats end={...} beats={[{ at: at("word"), el: ... }, ...]} />`. Inside a beat:
 - `Narrator` with the user's look from config (`hair`, `hairColor`, `skin`, `glasses`), a `mood` and
@@ -136,10 +144,11 @@ on-screen text (except highlighted text inside a real document).
    - every highlight sits exactly on its text, every pop-in lands on its word,
    - pacing: no beat longer than ~5 s without a new element.
 2. Fix and check again. Then a **540p draft** (`--scale=0.5`) for the user. Final only after approval.
-3. Render: `scripts/render_long.sh <remotion_dir> <entry.ts> <project_dir> [--music bed.mp3]`
+3. Render: `scripts/render_long.sh <remotion_dir> src/index_<name>.ts <project_dir> [--music bed.mp3]`
+   → `<project>/final_vXX.mp4`
    (muted chapters → joined → narration + SFX + ducked music at -14 LUFS). Short pieces:
    `npx remotion render <entry> <Comp> out.mp4 --codec=h264 --crf=16` then
-   `python3 scripts/mix_audio.py voice/narration.wav cues.json public/stick mix.wav [--music bed.mp3]` and mux.
+   `python3 scripts/mix_audio.py voice/narration_vXX.wav cues.json public/stick mix.wav [--music bed.mp3]` and mux.
 4. Never overwrite a render; give each version a new name.
 
 ## Files
@@ -156,5 +165,7 @@ on-screen text (except highlighted text inside a real document).
 | `scripts/install.sh` | one-command setup: tools, voice models, Remotion project + kit, self-test |
 | `references/narration.md` | voices, speed, TTS-friendly writing, own recording, checking takes |
 | `scripts/setup_voice.sh` · `narrate.py` · `align.py` | Kokoro + Whisper env (called by install.sh), narration, word timings |
+| `scripts/sync_video.sh` | creates `src/<name>/` + entry file and refreshes chapter/word times and cues |
+| `templates/sfx/` | pop, whoosh, click, thud |
 | `scripts/render_long.sh` · `mix_audio.py` | chapter renders + final mix (SFX, ducked music bed, -14 LUFS) |
 | `scripts/cutout.py` | white-background doodles → transparent stickers |
