@@ -20,7 +20,8 @@ fi
 
 [[ -x "$VENV/bin/python" ]] || uv venv --python 3.12 "$VENV"
 PKGS="numpy soundfile faster-whisper"
-[[ $KOKORO == 1 ]] && PKGS="$PKGS kokoro"
+# Pinned: torch 2.16 dropped torch.jit.script, which Kokoro needs (2.9.1 is tested)
+[[ $KOKORO == 1 ]] && PKGS="$PKGS kokoro torch<2.10"
 uv pip install --python "$VENV/bin/python" $PKGS
 # Kokoro's English phonemizer needs this spaCy model; it can't download it by itself inside a uv env
 [[ $KOKORO == 1 ]] && uv pip install --python "$VENV/bin/python" \
