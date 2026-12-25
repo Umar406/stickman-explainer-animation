@@ -87,4 +87,4 @@ cite, footage you have rights to, and music you are licensed to use.
 
 ## License
 
-MIT. Made by [Think with MR](https://www.youtube.com/@ThinkwithMRG).
+MIT. Made by [Meta Sync Technologies].
